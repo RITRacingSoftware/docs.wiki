@@ -32,7 +32,7 @@ cd STM32G4xx-Template/
 
 # checkout to the devel branch
 
-git checkout -b devel
+git checkout devel
 ```
 You should see a similar directory structure as displayed here within your project directory:
 ```bash
