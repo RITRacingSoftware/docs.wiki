@@ -90,5 +90,5 @@ You should see a similar directory structure as displayed here within your proje
 ├── STM32G473RETx_FLASH.ld
 └── TODO.md
 ```
-## (3.b) Building and flashing a binary
+### (3.b) Building and flashing a binary
 WIP
