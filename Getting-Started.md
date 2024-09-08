@@ -37,9 +37,11 @@ git checkout -b devel
 You should see a similar directory structure as displayed here within your project directory:
 ```bash
 ../STM32G4xx-Template/
-.
 ├── build
 │   └── stm32
+│       ├── obj
+│       ├── TEMP-f32.bin
+│       └── temp-f32.elf
 ├── cmake-build-debug
 │   ├── CMakeCache.txt
 │   └── CMakeFiles
@@ -68,7 +70,21 @@ You should see a similar directory structure as displayed here within your proje
 │   └── setup.sh
 ├── src
 │   ├── app
+│   │   ├── main.c
+│   │   ├── main.h
+│   │   ├── OutboardAccelerometers.c
+│   │   └── OutboardAccelerometers.h
 │   ├── driver
+│   │   ├── can.c
+│   │   ├── can.h
+│   │   ├── clock.c
+│   │   ├── clock.h
+│   │   ├── gpio.c
+│   │   ├── gpio.h
+│   │   ├── i2c.c
+│   │   ├── i2c.h
+│   │   ├── interrupts.c
+│   │   └── interrupts.h
 │   ├── FreeRTOSConfig.h
 │   └── stm32g4xx_hal_conf.h
 ├── STM32G473RETx_FLASH.ld
