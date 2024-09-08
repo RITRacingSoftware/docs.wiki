@@ -1,0 +1,1 @@
+How to get started on developing the stm32g473ret6 (STM32) Platform
