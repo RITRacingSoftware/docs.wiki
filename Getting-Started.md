@@ -7,6 +7,8 @@ To get started with programming alongside a development board install the follow
 - [CLion](https://www.jetbrains.com/clion/)
 - [Docker](https://www.docker.com/)
 
+*It is highly reccomended to build binaries directly on a bare metal or virtualied Linux machine. To get started with either of the platforms [Ubuntu 22.04 LTS](https://releases.ubuntu.com/jammy/) is a reccomended base to build upon. If building on a virtualized platform follow [this guide](https://adamtheautomator.com/vbox-usb-passthrough/) for setting up USB Passthrough.*
+
 ## 2. Package Installation Notes
 
 **Linux Systems**:
@@ -90,5 +92,94 @@ You should see a similar directory structure as displayed here within your proje
 ├── STM32G473RETx_FLASH.ld
 └── TODO.md
 ```
-### (3.b) Building and flashing a binary
-WIP
+### (3.b) Scaffolding an STM32 Application
+Once the template is cloned edit `main.c` to be able to import all the nessecary drivers and bootstrap a basic heartbeat application
+```c
+#include "main.h"
+
+#include <stdbool.h>
+#include "driver/can.h"
+#include "driver/clock.h"
+#include "driver/gpio.h"
+#include "driver/i2c.h"
+#include "driver/interrupts.h"
+
+#include "../lib/FreeRTOS-Kernel/include/FreeRTOS.h"
+#include "../lib/FreeRTOS-Kernel/include/task.h"
+
+
+void heartbeat_task(void *pvParameters) {
+	(void) pvParameters;
+	while(true)
+	{
+		GPIO_toggle_heartbeat();
+		vTaskDelay(500 / 1000);
+        // TODO find portTICK_PERIOD_MS constant
+	}
+}
+
+int main(void)
+{
+	// Drivers
+	if (!Clock_init()) {
+		Error_Handler();
+	}
+	GPIO_init();
+	if (!I2C_init()) {
+		Error_Handler();
+	}
+	if (!CAN_init()) {
+		Error_Handler();
+	}
+	Interrupts_init();
+
+	int err = xTaskCreate(heartbeat_task, 
+        "heartbeat", 
+        1000,
+        NULL,
+        4,
+        NULL);
+    if (err != pdPASS) {
+        Error_Handler();
+    }
+
+    // hand control over to FreeRTOS
+    vTaskStartScheduler();
+
+    // we should not get here ever
+    Error_Handler();
+}
+
+// Called when stack overflows from rtos
+// Not needed in header, since included in FreeRTOS-Kernel/include/task.h
+void vApplicationStackOverflowHook( TaskHandle_t xTask, char *pcTaskName)
+{
+	(void) xTask;
+	(void) pcTaskName;
+
+    Error_Handler();
+}
+
+void Error_Handler(void)
+{
+	Interrupts_disable();
+	while (true) {}
+}
+```
+### (3.c) Setting up the build tooling
+Install the nessecary build packages
+```
+sudo apt-get install -y \
+cmake \
+gcc-arm-none-eabi \
+gdb-multiarch \
+openocd
+```
+Now edit `openocd.cfg` with the following statements
+```
+source [find interface/jlink.cfg]
+transport select swd
+source [find target/stm32g4x.cfg]
+bindto 0.0.0.0
+```
+### (3.d) Flashing
