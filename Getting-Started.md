@@ -11,6 +11,13 @@ To get started with programming alongside a development board install the follow
 
 ## 2. Package Installation Notes
 
+### SEGGER J-ink (Reccomended)
+To have native GDB Debbugging with a J-Link Debug Probe install the 
+[J-Link Software and Documentation Pack](https://www.segger.com/downloads/jlink/)
+for your operating system
+
+### Docker (Reccomended)
+
 **Linux Systems**:
 
 Docker Installation: For Linux based systems it is reccomended to install Docker via Rancher's [install script](https://ranchermanager.docs.rancher.com/getting-started/installation-and-upgrade/installation-requirements/install-docker)
@@ -23,6 +30,7 @@ For an example installation specifically for `24.0.9` run:
 curl https://releases.rancher.com/install-docker/24.0.9.sh | sh
 ```
 **Windows/Mac Systems**:
+
 To setup docker on windows/mac install [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 ## 3. Working with an STM32 Dvelopment Board
 ### (3.a) Setting up the example project
@@ -31,29 +39,17 @@ To begin developing on an STM32 development board first clone the repository [ST
 git clone https://github.com/sls-3445/STM32G4xx-Template.git
 
 cd STM32G4xx-Template/
-
-# checkout to the devel branch
-
-git checkout devel
 ```
 You should see a similar directory structure as displayed here within your project directory:
 ```bash
 ../STM32G4xx-Template/
-├── build
-│   └── stm32
-│       ├── obj
-│       ├── TEMP-f32.bin
-│       └── temp-f32.elf
-├── cmake-build-debug
-│   ├── CMakeCache.txt
-│   └── CMakeFiles
-├── CMakeLists.txt
-├── CMakeToolchain.txt
+.
 ├── docker
 │   ├── Dockerfile
 │   ├── entrypoint-linux.sh
 │   └── requirements.in
 ├── lib
+│   ├── Core
 │   ├── FreeRTOS-Kernel
 │   └── STM32CubeG4
 ├── Makefile
@@ -73,26 +69,33 @@ You should see a similar directory structure as displayed here within your proje
 ├── src
 │   ├── app
 │   │   ├── main.c
-│   │   ├── main.h
-│   │   ├── OutboardAccelerometers.c
-│   │   └── OutboardAccelerometers.h
-│   ├── driver
-│   │   ├── can.c
-│   │   ├── can.h
-│   │   ├── clock.c
-│   │   ├── clock.h
-│   │   ├── gpio.c
-│   │   ├── gpio.h
-│   │   ├── i2c.c
-│   │   ├── i2c.h
-│   │   ├── interrupts.c
-│   │   └── interrupts.h
+│   │   └── main.h
+│   ├── core_config.h
 │   ├── FreeRTOSConfig.h
 │   └── stm32g4xx_hal_conf.h
 ├── STM32G473RETx_FLASH.ld
 └── TODO.md
+
 ```
-### (3.b) Scaffolding an STM32 Application
+### (3.b) Installing Core Libaries
+For sake of efficiency and space, each external repository which contributes
+to building the main ST binary is seperated out in git submodules.
+To install these external libraries run:
+
+> Note: Prior to using git submodules you may need to [add an ssh key](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account) to your github account.
+
+```bash
+git submodule init
+
+git submodule update
+```
+
+After installing the submodules the `lib/Core`, `lib/FreeRTOS-Kernel`, and `lib/STM32CubeG4`
+ folders should be populated with`.c` and `.h` to get started with
+ development
+
+
+### (3.c) Scaffolding an STM32 Application
 Once the template is cloned edit `main.c` to be able to import all the nessecary drivers and bootstrap a basic heartbeat application
 ```c
 #include "main.h"
